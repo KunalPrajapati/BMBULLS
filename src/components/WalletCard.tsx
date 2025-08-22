@@ -1,9 +1,12 @@
 import React, { useState, useRef } from 'react';
-import { View, Text, TouchableOpacity, FlatList, Dimensions } from 'react-native';
+import { View, Text, TouchableOpacity, Dimensions, Image } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
+import Carousel, {
+  ICarouselInstance,
+} from "react-native-reanimated-carousel";
 
 const { width: screenWidth } = Dimensions.get('window');
-const cardWidth = screenWidth - 48; // margin 24px on each side
+const cardWidth = screenWidth - 45;
 
 interface WalletData {
   walletId: string;
@@ -22,15 +25,15 @@ function SingleWalletCard({ wallet }: SingleWalletCardProps) {
   const isPositive = wallet.change24h >= 0;
 
   return (
-    <View style={{ width: cardWidth, marginHorizontal: 12 }}>
+    <View style={{ width: cardWidth,}}>
       <LinearGradient
         colors={wallet.gradientColors}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
-        className="p-10 rounded-2xl"
+        style={{ padding: 5, borderRadius: 10 }}
       >
         {/* Top Row */}
-        <View className="flex-row items-start justify-between mb-6">
+        <View className="flex-row items-start justify-between mb-6 px-3">
           <Text className="text-sm text-white opacity-80">
             Wallet ID: {wallet.walletId}
           </Text>
@@ -40,28 +43,26 @@ function SingleWalletCard({ wallet }: SingleWalletCardProps) {
           </View>
         </View>
 
-        {/* Balance */}
         <View className="mb-4">
           <View className="flex-row items-center mb-2">
-            <Text className="text-4xl font-bold text-white">
+            <Text className="text-4xl font-bold text-white px-3">
               ${wallet.balance.toFixed(1)}
             </Text>
-            <Text className="ml-2 text-xl text-white opacity-60">👁️</Text>
+            <Image source={require('../assets/images/eyeClose.png')} className="ml-0 mt-3 text-xl text-white opacity-60" />
           </View>
 
-          {/* 24h Change + Withdraw */}
-          <View className="flex-row items-center justify-between">
+          <View className="flex-row items-center justify-between px-3">
             <View>
               <Text className="mb-1 text-sm text-white opacity-80">Last 24 hours</Text>
+              <View className="flex-row items-center gap-2">
+              <Image source={require('../assets/images/greenUpArrow.png')} className="opacity-60" />
               <Text
-                className={`text-sm font-medium ${
-                  isPositive ? 'text-green-400' : 'text-red-400'
-                }`}
+                className="text-sm font-medium text-green-400"
               >
-                {isPositive ? '📈' : '📉'} {isPositive ? '+' : ''}
                 {wallet.change24h.toFixed(2)} ({isPositive ? '+' : ''}
                 {wallet.changePercentage.toFixed(0)}%)
               </Text>
+              </View>
             </View>
 
             <TouchableOpacity className="px-6 py-2 bg-black rounded-full">
@@ -76,7 +77,7 @@ function SingleWalletCard({ wallet }: SingleWalletCardProps) {
 
 export default function WalletCard() {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const flatListRef = useRef<FlatList<WalletData>>(null);
+  const carouselRef = useRef<ICarouselInstance>(null);
 
   const wallets: WalletData[] = [
     {
@@ -93,7 +94,7 @@ export default function WalletCard() {
       currency: 'EUR',
       change24h: 45.32,
       changePercentage: 3.7,
-      gradientColors: ['#059669', '#047857', '#065F46'],
+      gradientColors: ['#8B5CF6', '#7C3AED', '#6D28D9'],
     },
     {
       walletId: '78456B',
@@ -101,40 +102,40 @@ export default function WalletCard() {
       currency: 'BTC',
       change24h: -125.5,
       changePercentage: -1.4,
-      gradientColors: ['#DC2626', '#B91C1C', '#991B1B'],
+      gradientColors: ['#8B5CF6', '#7C3AED', '#6D28D9'],
     },
   ];
 
-  const onViewableItemsChanged = useRef(({ viewableItems }: any) => {
-    if (viewableItems.length > 0) {
-      setCurrentIndex(viewableItems[0].index);
-    }
-  }).current;
+  const renderItem = ({ item }: { item: WalletData }) => {
+    return <SingleWalletCard wallet={item} />;
+  };
 
   return (
     <View className="mb-6">
-      <FlatList
-        ref={flatListRef}
+      <Carousel
+        ref={carouselRef}
         data={wallets}
-        keyExtractor={(item, index) => index.toString()}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        snapToInterval={cardWidth + 24}
-        decelerationRate="fast"
+        renderItem={renderItem}
+        width={cardWidth}
+        height={200}
+        onSnapToItem={(index) => setCurrentIndex(index)}
+        mode="parallax"
+        modeConfig={{
+          parallaxScrollingScale: 0.9,
+          parallaxScrollingOffset: 50,
+        }}
         pagingEnabled
-        renderItem={({ item }) => <SingleWalletCard wallet={item} />}
-        onViewableItemsChanged={onViewableItemsChanged}
-        viewabilityConfig={{ viewAreaCoveragePercentThreshold: 50 }}
+        snapEnabled
+        loop={false}
+        autoPlay={false}
+        autoPlayInterval={3000}
       />
 
-      {/* Pagination Dots */}
-      <View className="flex-row justify-center mt-4 space-x-2">
+      <View className="flex-row justify-center mt-[-30]">
         {wallets.map((_, index) => (
           <TouchableOpacity
             key={index}
-            onPress={() =>
-              flatListRef.current?.scrollToIndex({ index, animated: true })
-            }
+            onPress={() => carouselRef.current?.scrollTo({ index, animated: true })}
             className={`w-2.5 h-2.5 mr-2 rounded-full ${
               index === currentIndex ? 'bg-white' : 'bg-gray-600'
             }`}

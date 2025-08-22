@@ -4,7 +4,7 @@
     "**/*.ts",
     "**/*.tsx",
     "nativewind-env.d.ts"
-  ],
+, "src/screens/AccountsScreen.jsx", "src/components/Accounts/CreateAccount1.jsx"  ],
   "exclude": [
     "**/node_modules",
     "**/Pods"

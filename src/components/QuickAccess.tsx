@@ -4,11 +4,11 @@ import QuickAccessButton from './QuickAccessButton';
 
 export default function QuickAccess() {
   const quickAccessItems = [
-    { icon: '🚀', title: 'Get Funded' },
-    { icon: '💳', title: 'Deposits' },
-    { icon: '🏛️', title: 'Withdrawals' },
-    { icon: '💼', title: 'Accounts' },
-    { icon: '➕', title: 'Add' },
+    { imageSource: require('../assets/images/getFunded.png'), title: 'Get Funded' },
+    { imageSource: require('../assets/images/deposits.png'), title: 'Deposits' },
+    { imageSource: require('../assets/images/withdrawls.png'), title: 'Withdrawals' },
+    { imageSource: require('../assets/images/accounts.png'), title: 'Accounts' },
+    { imageSource: require('../assets/images/add.png'), title: 'Add' },
   ];
 
   return (
@@ -24,7 +24,7 @@ export default function QuickAccess() {
         {quickAccessItems.map((item, index) => (
           <QuickAccessButton
             key={index}
-            icon={item.icon}
+            imageSource={item.imageSource}
             title={item.title}
             onPress={() => console.log(`${item.title} pressed`)}
           />
